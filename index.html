@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>EE Examiner Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --a: #6C63FF;  --a-light: #EEEdFF; --a-dark: #4B44CC;
+    --b: #FF6B9D;  --b-light: #FFEEF5; --b-dark: #CC4477;
+    --c: #00C9A7;  --c-light: #E0FAF5; --c-dark: #009980;
+    --d: #FF9B3F;  --d-light: #FFF3E6; --d-dark: #CC7722;
+    --e: #4FC3F7;  --e-light: #E5F7FF; --e-dark: #1A9FCC;
+    --bg: #0F0F1A;
+    --surface: #1A1A2E;
+    --surface2: #242440;
+    --text: #F0F0FF;
+    --muted: #9090B0;
+    --border: rgba(255,255,255,0.08);
+    --correct: #00E096;
+    --wrong: #FF4D6D;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0F0F1A 0%, #1A1040 50%, #0F1A2E 100%);
+    padding: 3rem 1.5rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 50%, rgba(108,99,255,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 40%, rgba(0,201,167,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--a);
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 0.75rem;
+    background: linear-gradient(135deg, #fff 30%, #a89fff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 500px;
+    margin: 0 auto 2rem;
+  }
+
+  /* ── CRITERION LEGEND ── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+  .crit-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+  .crit-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ── SCORE BAR ── */
+  .score-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .score-metrics { display: flex; gap: 1.5rem; }
+  .metric { text-align: center; }
+  .metric-num { font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; }
+  .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .metric-num.accent { color: var(--a); }
+
+  /* ── MAIN LAYOUT ── */
+  .app-layout {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* ── ROUND TABS ── */
+  .round-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.75rem;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .round-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .tab-btn.active { background: var(--a); border-color: var(--a); color: #fff; font-weight: 600; }
+  .tab-btn.done { border-color: var(--correct); color: var(--correct); }
+  .tab-btn.done.active { background: var(--a); border-color: var(--a); color: #fff; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .progress-track { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; transition: width 0.4s cubic-bezier(.4,0,.2,1); background: linear-gradient(90deg, var(--a), var(--e)); }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .q-card-header {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .round-tag {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: rgba(108,99,255,0.18);
+    color: #a89fff;
+    border: 1px solid rgba(108,99,255,0.3);
+  }
+  .q-label { font-size: 13px; color: var(--muted); margin-left: auto; }
+  .q-card-body { padding: 1.5rem; }
+  .round-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+  .round-sub { font-size: 13px; color: var(--muted); margin-bottom: 1.25rem; }
+  .question-text {
+    font-size: 15px;
+    line-height: 1.7;
+    padding: 1rem 1.25rem;
+    background: var(--surface2);
+    border-radius: 12px;
+    border-left: 3px solid var(--a);
+    color: #ddd8ff;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+  }
+
+  /* ── OPTIONS ── */
+  .options-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .options-grid.crit-grid { grid-template-columns: repeat(5, 1fr); }
+  .options-grid.rate-grid { grid-template-columns: 1fr; }
+
+  .opt-btn {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--a);
+    background: rgba(108,99,255,0.1);
+    transform: translateY(-1px);
+  }
+  .opt-btn.correct {
+    background: rgba(0,224,150,0.12);
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 600;
+  }
+  .opt-btn.wrong {
+    background: rgba(255,77,109,0.1);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── CRITERION BUTTONS ── */
+  .crit-opt { font-family: 'Sora', sans-serif; font-size: 16px; font-weight: 700; }
+  .crit-opt[data-crit="A"]:hover:not(:disabled), .crit-opt[data-crit="A"].correct { background: rgba(108,99,255,0.15); border-color: var(--a); color: var(--a); }
+  .crit-opt[data-crit="B"]:hover:not(:disabled), .crit-opt[data-crit="B"].correct { background: rgba(255,107,157,0.15); border-color: var(--b); color: var(--b); }
+  .crit-opt[data-crit="C"]:hover:not(:disabled), .crit-opt[data-crit="C"].correct { background: rgba(0,201,167,0.15); border-color: var(--c); color: var(--c); }
+  .crit-opt[data-crit="D"]:hover:not(:disabled), .crit-opt[data-crit="D"].correct { background: rgba(255,155,63,0.15); border-color: var(--d); color: var(--d); }
+  .crit-opt[data-crit="E"]:hover:not(:disabled), .crit-opt[data-crit="E"].correct { background: rgba(79,195,247,0.15); border-color: var(--e); color: var(--e); }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+  .feedback.correct { background: rgba(0,224,150,0.08); border: 1px solid rgba(0,224,150,0.25); color: #a0f0d0; }
+  .feedback.wrong { background: rgba(255,77,109,0.08); border: 1px solid rgba(255,77,109,0.25); color: #ffaabb; }
+  .feedback strong { font-weight: 600; display: block; margin-bottom: 4px; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ── NAV ── */
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    padding: 10px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .nav-btn:hover:not(:disabled) { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .nav-btn:disabled { opacity: 0.35; cursor: default; }
+  .nav-btn.primary {
+    background: linear-gradient(135deg, var(--a), #9C63FF);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108,99,255,0.4); }
+
+  /* ── RESULTS ── */
+  .results-wrap { animation: fadeIn 0.4s ease; }
+  .results-hero {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: var(--surface);
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(108,99,255,0.15), transparent);
+    pointer-events: none;
+  }
+  .trophy { font-size: 56px; line-height: 1; margin-bottom: 0.75rem; }
+  .big-score { font-family: 'Sora', sans-serif; font-size: 56px; font-weight: 700; background: linear-gradient(135deg, #6C63FF, #4FC3F7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .result-msg { font-size: 15px; color: var(--muted); margin-top: 6px; }
+  .result-pct { font-size: 18px; font-weight: 600; color: #a89fff; margin-top: 4px; }
+
+  .crit-breakdown {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .crit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem 0.75rem;
+    text-align: center;
+    transition: transform 0.2s;
+  }
+  .crit-card:hover { transform: translateY(-2px); }
+  .crit-letter { font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 700; }
+  .crit-name { font-size: 10px; color: var(--muted); margin: 2px 0 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .crit-frac { font-size: 15px; font-weight: 600; }
+  .pill { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 8px; margin-top: 6px; display: inline-block; text-transform: uppercase; letter-spacing: 0.05em; }
+  .pill-strong { background: rgba(0,224,150,0.15); color: var(--correct); }
+  .pill-ok { background: rgba(255,155,63,0.15); color: var(--d); }
+  .pill-weak { background: rgba(255,77,109,0.15); color: var(--wrong); }
+
+  .reflection-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .reflection-card h3 { font-family: 'Sora', sans-serif; font-size: 16px; margin-bottom: 0.5rem; }
+  .score-scenario {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 1rem 0;
+  }
+  .scenario-pill {
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid;
+  }
+
+  .results-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .action-btn {
+    padding: 12px 28px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--a), #9C63FF); color: #fff; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(108,99,255,0.4); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border) !important; border: none; }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.2) !important; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 560px) {
+    .options-grid.crit-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .crit-opt { font-size: 14px; padding: 10px 4px; }
+    .crit-breakdown { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .crit-card { padding: 0.75rem 0.4rem; }
+    .crit-letter { font-size: 18px; }
+    .score-metrics { gap: 1rem; }
+    .hero h1 { font-size: 1.8rem; }
+    .big-score { font-size: 42px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">IB Extended Essay</div>
+  <h1>EE Examiner<br>Challenge</h1>
+  <p>Train yourself to think like an IB examiner. Master all five assessment criteria across 23 questions.</p>
+  <div class="legend">
+    <span class="crit-pill" style="background:rgba(108,99,255,0.12);color:#a89fff;border-color:rgba(108,99,255,0.3)"><span class="dot" style="background:#6C63FF"></span>A — Focus &amp; Method</span>
+    <span class="crit-pill" style="background:rgba(255,107,157,0.12);color:#ffaacc;border-color:rgba(255,107,157,0.3)"><span class="dot" style="background:#FF6B9D"></span>B — Knowledge</span>
+    <span class="crit-pill" style="background:rgba(0,201,167,0.12);color:#5aecd0;border-color:rgba(0,201,167,0.3)"><span class="dot" style="background:#00C9A7"></span>C — Critical Thinking</span>
+    <span class="crit-pill" style="background:rgba(255,155,63,0.12);color:#ffcc88;border-color:rgba(255,155,63,0.3)"><span class="dot" style="background:#FF9B3F"></span>D — Presentation</span>
+    <span class="crit-pill" style="background:rgba(79,195,247,0.12);color:#99ddff;border-color:rgba(79,195,247,0.3)"><span class="dot" style="background:#4FC3F7"></span>E — Engagement</span>
+  </div>
+</section>
+
+<!-- SCORE BAR -->
+<div class="score-bar">
+  <div style="font-size:13px;font-weight:600;color:#a89fff;font-family:'Sora',sans-serif">EE Quiz</div>
+  <div class="score-metrics">
+    <div class="metric"><div class="metric-num accent" id="score-correct">0</div><div class="metric-label">Correct</div></div>
+    <div class="metric"><div class="metric-num" id="score-total">0</div><div class="metric-label">Answered</div></div>
+    <div class="metric"><div class="metric-num" id="score-pct" style="color:#00C9A7">—</div><div class="metric-label">Accuracy</div></div>
+  </div>
+</div>
+
+<!-- APP -->
+<main class="app-layout">
+  <div class="round-tabs" id="round-tabs"></div>
+  <div class="progress-wrap">
+    <div class="progress-info">
+      <span id="prog-label">Round 1 of 4</span>
+      <span id="prog-count">0 / 10</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+  <div id="game-area"></div>
+</main>
+
+<script>
+const CRIT_LABELS = { A:'Focus & Method', B:'Knowledge', C:'Critical Thinking', D:'Presentation', E:'Engagement' };
+const CRIT_COLORS = { A:'var(--a)', B:'var(--b)', C:'var(--c)', D:'var(--d)', E:'var(--e)' };
+
+const ROUNDS = [
+  {
+    id:'r1', label:'Round 1', title:'Criterion Detectives',
+    sub:'Which criterion does each statement assess? Choose A, B, C, D, or E.',
+    type:'criterion',
+    questions:[
+      { q:'"The research question is focused and manageable."', answer:'A', explanation:'A focused, manageable RQ is a key feature of Criterion A (Focus and Method).' },
+      { q:'"The student demonstrates understanding of key concepts relevant to the investigation."', answer:'B', explanation:'Understanding subject-specific knowledge is assessed under Criterion B (Knowledge and Understanding).' },
+      { q:'"The findings are linked directly to the research question."', answer:'C', explanation:'Connecting findings back to the RQ is a core feature of Criterion C (Critical Thinking).' },
+      { q:'"The student discusses limitations of the chosen methodology."', answer:'D', explanation:'Evaluating limitations and their implications is a Criterion D indicator.' },
+      { q:'"The student explains how their thinking evolved during the research process."', answer:'E', explanation:'Reflecting on intellectual growth is the heart of Criterion E (Engagement).' },
+      { q:'"The structure of the essay helps the reader follow the investigation."', answer:'A', explanation:'Clear structure and coherent presentation are assessed in Criterion A.' },
+      { q:'"The essay uses relevant terminology accurately."', answer:'B', explanation:'Accurate use of subject-specific terminology is a hallmark of Criterion B.' },
+      { q:'"Evidence is interpreted rather than merely described."', answer:'C', explanation:'Moving from description to interpretation and analysis is the core of Criterion C.' },
+      { q:'"Alternative perspectives are considered."', answer:'D', explanation:'Considering counter-arguments and alternative views is part of Criterion D evaluation.' },
+      { q:'"The student explains how challenges influenced later decisions."', answer:'E', explanation:'Showing how challenges shaped the research journey is classic Criterion E reflection.' },
+    ]
+  },
+  {
+    id:'r2', label:'Round 2', title:'Examiner or Student?',
+    sub:'Rate each extract and identify which criterion is most affected.',
+    type:'rate',
+    questions:[
+      {
+        q:'"Social media is very popular among teenagers."',
+        answer:'Weak — Criterion B',
+        options:['Strong — Criterion B','Developing — Criterion C','Weak — Criterion B','Weak — Criterion A'],
+        explanation:'This statement is too general and shows no subject understanding. It is Weak for Criterion B — no concepts, no evidence, no analysis.'
+      },
+      {
+        q:'"The graph shows a rise from January to June."',
+        answer:'Developing — Criterion C',
+        options:['Strong — Criterion C','Developing — Criterion C','Weak — Criterion B','Strong — Criterion D'],
+        explanation:'This merely describes data without interpretation. It is Developing for Criterion C — the student needs to explain what the trend means for the argument.'
+      },
+      {
+        q:'"Although the findings support the hypothesis, the small sample size limits the reliability of the conclusions."',
+        answer:'Strong — Criterion D',
+        options:['Developing — Criterion C','Strong — Criterion D','Weak — Criterion E','Developing — Criterion A'],
+        explanation:'Acknowledging a methodological limitation and its effect on conclusions is Strong Criterion D evaluation.'
+      },
+      {
+        q:'"Initially I wanted to investigate climate change broadly. Through preliminary reading I realised the topic was too broad and refined it."',
+        answer:'Strong — Criterion E',
+        options:['Developing — Criterion A','Weak — Criterion E','Strong — Criterion E','Strong — Criterion B'],
+        explanation:'Showing intellectual development — recognising a problem and adapting — is exactly what Strong Criterion E reflection looks like.'
+      },
+    ]
+  },
+  {
+    id:'r3', label:'Round 3', title:'Save the Essay',
+    sub:'A weak example is shown. Which criterion does it most urgently need to improve?',
+    type:'criterion',
+    questions:[
+      { q:'Research question: "How does technology affect people?" — needs to be made specific and manageable.', answer:'A', explanation:'A broad, vague RQ is a Criterion A problem. It should be refined to something like: "To what extent has daily social media use influenced sleep quality among Grade 11 students?"' },
+      { q:'"The graph shows sales increased." — needs to become analysis, not description.', answer:'C', explanation:'Moving from pure description to interpretation and argument is the task of Criterion C (Critical Thinking).' },
+      { q:'"The results prove my hypothesis." — needs to add evaluation of limitations and appropriate certainty.', answer:'D', explanation:'"Proves" is too absolute. Evaluating what the results actually show, with appropriate limitations, is Criterion D.' },
+      { q:'Reflection: "I completed my survey and wrote my essay." — needs to show intellectual growth.', answer:'E', explanation:'A mere diary entry is not reflection. Criterion E requires the student to articulate how they developed as a thinker and researcher.' },
+    ]
+  },
+  {
+    id:'r4', label:'Final Round', title:"The Examiner's Verdict",
+    sub:'Hold up the right criterion — A, B, C, D, or E.',
+    type:'criterion',
+    questions:[
+      { q:'"The student chose an appropriate method for answering the research question."', answer:'A', explanation:'Methodology and suitability of approach is assessed under Criterion A.' },
+      { q:'"The student uses relevant concepts accurately."', answer:'B', explanation:'Accurate use of subject concepts is the core of Criterion B.' },
+      { q:'"The evidence is analysed to produce findings."', answer:'C', explanation:'Analysing evidence to generate a line of argument is Criterion C.' },
+      { q:'"The student evaluates weaknesses in the investigation."', answer:'D', explanation:'Evaluating weaknesses and limitations is a key indicator for Criterion D.' },
+      { q:'"The student explains how they became a better researcher."', answer:'E', explanation:'Growth as a researcher and intellectual development is the hallmark of Criterion E.' },
+    ]
+  }
+];
+
+let state = {
+  round: 0, qIndex: 0,
+  answered: {},
+  scores: { correct: 0, total: 0 },
+  critScores: { A:{c:0,t:0}, B:{c:0,t:0}, C:{c:0,t:0}, D:{c:0,t:0}, E:{c:0,t:0} },
+  done: {}
+};
+
+function key(r, q) { return r + '_' + q; }
+
+function updateScoreBar() {
+  document.getElementById('score-correct').textContent = state.scores.correct;
+  document.getElementById('score-total').textContent = state.scores.total;
+  const pct = state.scores.total > 0 ? Math.round(state.scores.correct / state.scores.total * 100) + '%' : '—';
+  document.getElementById('score-pct').textContent = pct;
+}
+
+function renderTabs() {
+  const el = document.getElementById('round-tabs');
+  el.innerHTML = ROUNDS.map((r, i) => {
+    let cls = 'tab-btn';
+    if (i === state.round) cls += ' active';
+    if (state.done[r.id]) cls += ' done';
+    return `<button class="${cls}" onclick="goRound(${i})">${r.label}${state.done[r.id] ? ' ✓' : ''}</button>`;
+  }).join('');
+}
+
+function goRound(i) { state.round = i; state.qIndex = 0; render(); }
+
+function renderProgress() {
+  const round = ROUNDS[state.round];
+  const answered = round.questions.filter((_, i) => state.answered[key(state.round, i)] !== undefined).length;
+  const pct = Math.round(answered / round.questions.length * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `Round ${state.round + 1} of ${ROUNDS.length} — ${round.title}`;
+  document.getElementById('prog-count').textContent = `${answered} / ${round.questions.length}`;
+}
+
+function render() {
+  renderTabs();
+  renderProgress();
+
+  if (ROUNDS.every(r => state.done[r.id])) { renderResults(); return; }
+
+  const round = ROUNDS[state.round];
+  const q = round.questions[state.qIndex];
+  const k = key(state.round, state.qIndex);
+  const prev = state.answered[k];
+  const isCrit = round.type === 'criterion';
+  const opts = isCrit ? ['A','B','C','D','E'] : q.options;
+
+  const optButtons = opts.map(opt => {
+    let cls = 'opt-btn' + (isCrit ? ' crit-opt' : '');
+    let dis = prev !== undefined ? 'disabled' : '';
+    const crit = opt.replace(/[^ABCDE]/g,'').slice(0,1);
+    const dataAttr = isCrit ? `data-crit="${opt}"` : (crit ? `data-crit="${crit}"` : '');
+    if (prev !== undefined) {
+      if (opt === q.answer) cls += ' correct';
+      else if (opt === prev && prev !== q.answer) cls += ' wrong';
+    }
+    return `<button class="${cls}" ${dataAttr} ${dis} onclick="answer('${opt.replace(/'/g,"\\'")}',${state.round},${state.qIndex})">${isCrit ? opt : opt}</button>`;
+  }).join('');
+
+  let feedback = '';
+  if (prev !== undefined) {
+    const ok = prev === q.answer;
+    feedback = `<div class="feedback ${ok ? 'correct' : 'wrong'}">
+      <strong>${ok ? '✓ Correct!' : `✗ The answer is: ${q.answer}`}</strong>
+      ${q.explanation}
+    </div>`;
+  }
+
+  const isLast = state.qIndex === round.questions.length - 1;
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="q-card">
+      <div class="q-card-header">
+        <span class="round-tag">${round.label}</span>
+        <span class="q-label">Question ${state.qIndex + 1} of ${round.questions.length}</span>
+      </div>
+      <div class="q-card-body">
+        <div class="round-title">${round.title}</div>
+        <div class="round-sub">${round.sub}</div>
+        <div class="question-text">${q.q}</div>
+        <div class="options-grid ${isCrit ? 'crit-grid' : 'rate-grid'}">${optButtons}</div>
+        ${feedback}
+        <div class="nav-row">
+          <button class="nav-btn" onclick="prevQ()" ${state.qIndex === 0 ? 'disabled' : ''}>← Back</button>
+          <span style="font-size:13px;color:var(--muted)">${state.qIndex + 1} / ${round.questions.length}</span>
+          ${isLast
+            ? `<button class="nav-btn primary" onclick="nextRound()">Finish round →</button>`
+            : `<button class="nav-btn primary" onclick="nextQ()">Next →</button>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function answer(opt, r, q) {
+  const k = key(r, q);
+  if (state.answered[k] !== undefined) return;
+  state.answered[k] = opt;
+  state.scores.total++;
+  const question = ROUNDS[r].questions[q];
+  const ok = opt === question.answer;
+  if (ok) state.scores.correct++;
+
+  const extractCrit = str => (str.match(/[A-E]/g) || []).filter(c => CRIT_LABELS[c]);
+  const crits = extractCrit(question.answer);
+  crits.forEach(c => { state.critScores[c].t++; if (ok) state.critScores[c].c++; });
+  if (!crits.length) {
+    const m = question.answer.match(/Criterion ([A-E])/);
+    if (m) { state.critScores[m[1]].t++; if (ok) state.critScores[m[1]].c++; }
+  }
+
+  updateScoreBar();
+  render();
+}
+
+function nextQ() {
+  if (state.qIndex < ROUNDS[state.round].questions.length - 1) { state.qIndex++; render(); }
+}
+function prevQ() { if (state.qIndex > 0) { state.qIndex--; render(); } }
+function nextRound() {
+  state.done[ROUNDS[state.round].id] = true;
+  if (state.round < ROUNDS.length - 1) { state.round++; state.qIndex = 0; }
+  render();
+}
+
+function renderResults() {
+  const pct = state.scores.total > 0 ? Math.round(state.scores.correct / state.scores.total * 100) : 0;
+  const trophy = pct >= 80 ? '🏆' : pct >= 60 ? '🎓' : '📚';
+  const msg = pct >= 80 ? 'Excellent examiner instincts! You think like a real IB examiner.' :
+              pct >= 60 ? 'Good effort — review the weaker criteria and try again.' :
+              'Keep studying the criteria — revisit the activity and try again!';
+
+  const critHtml = Object.entries(state.critScores).map(([c, s]) => {
+    const p = s.t > 0 ? Math.round(s.c / s.t * 100) : null;
+    const pillCls = p === null ? '' : p >= 80 ? 'pill-strong' : p >= 50 ? 'pill-ok' : 'pill-weak';
+    const pillTxt = p === null ? '—' : p >= 80 ? 'Strong' : p >= 50 ? 'OK' : 'Weak';
+    return `<div class="crit-card">
+      <div class="crit-letter" style="color:${CRIT_COLORS[c]}">${c}</div>
+      <div class="crit-name">${CRIT_LABELS[c]}</div>
+      <div class="crit-frac" style="color:${CRIT_COLORS[c]}">${s.t > 0 ? s.c + '/' + s.t : '—'}</div>
+      ${p !== null ? `<div class="pill ${pillCls}">${pillTxt}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  const scenarioPills = [
+    ['A','5/6','var(--a)','rgba(108,99,255,0.2)'],
+    ['B','5/6','var(--b)','rgba(255,107,157,0.2)'],
+    ['C','3/6','var(--wrong)','rgba(255,77,109,0.2)'],
+    ['D','7/8','var(--d)','rgba(255,155,63,0.2)'],
+    ['E','4/4','var(--correct)','rgba(0,224,150,0.2)'],
+  ].map(([c,s,col,bg]) =>
+    `<span class="scenario-pill" style="color:${col};background:${bg};border-color:${col}">Criterion ${c}: ${s}</span>`
+  ).join('');
+
+  document.getElementById('game-area').innerHTML = `
+    <div class="results-wrap">
+      <div class="results-hero">
+        <div class="trophy">${trophy}</div>
+        <div class="big-score">${state.scores.correct}/${state.scores.total}</div>
+        <div class="result-pct">${pct}% accuracy</div>
+        <div class="result-msg">${msg}</div>
+      </div>
+
+      <div style="font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:10px">Performance by criterion</div>
+      <div class="crit-breakdown">${critHtml}</div>
+
+      <div class="reflection-card">
+        <h3>Grand Reflection</h3>
+        <p style="font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:0.75rem">
+          Imagine an examiner gives your EE the following scores. Diagnose the essay exactly as an examiner would — identify the weakest criterion and plan how to improve it.
+        </p>
+        <div class="score-scenario">${scenarioPills}</div>
+        <p style="font-size:13px;color:var(--muted);font-style:italic">
+          Which criterion is the weakest? What specific changes would move it to the next band?
+        </p>
+      </div>
+
+      <div class="results-actions">
+        <button class="action-btn btn-secondary" onclick="resetGame()">🔄 Play again</button>
+      </div>
+    </div>
+  `;
+  renderTabs();
+  document.getElementById('progress-fill').style.width = '100%';
+  document.getElementById('prog-label').textContent = 'All rounds complete!';
+  document.getElementById('prog-count').textContent = `${state.scores.total} / ${state.scores.total}`;
+}
+
+function resetGame() {
+  state = { round:0, qIndex:0, answered:{}, scores:{correct:0,total:0},
+    critScores:{A:{c:0,t:0},B:{c:0,t:0},C:{c:0,t:0},D:{c:0,t:0},E:{c:0,t:0}}, done:{} };
+  updateScoreBar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+updateScoreBar();
+render();
+</script>
+</body>
+</html>
